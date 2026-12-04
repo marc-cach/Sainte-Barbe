@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sainte-Barbe Saint-Étienne</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@700;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: festif, populaire, stéphanois — un programme de quartier qu'on garde dans la poche.
+   IDEA: le flyer de la Sainte-Barbe devenu carnet de mineur : charbon, lampe jaune, papier crème.
+   PICTURE: la liste du programme elle-même, avec un chevalement de puits en tête.
+   COLOUR and TYPE: noir charbon dominant, crème du flyer, jaune lampe en accent ; Big Shoulders + Barlow.
+   LAYOUT: bandeau noir, barre de filtres collante, liste à heures suspendues, une colonne. */
+:root{color-scheme:light dark;--bg:light-dark(#f7f1e3,#141210);--card:light-dark(#fffdf7,#1f1c18);--ink:light-dark(#191714,#f2ead8);--mute:light-dark(#5d564b,#b3a993);--coal:#16140f;--gold:#f2b632;--gold-ink:light-dark(#9a6a00,#f2b632);--line:light-dark(#e3d9c2,#2f2a23)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Big Shoulders Display",Impact,sans-serif;margin:0;line-height:1.05;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{background:var(--coal);color:#f7f1e3;padding:22px max(5vw,16px) 18px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:end}
+.top h1{font-size:clamp(34px,8vw,52px);font-weight:900;text-transform:uppercase;color:var(--gold)}
+.top p{margin:6px 0 0;color:#d9cfb8;font-size:15px}
+.top svg{width:86px;height:96px}
+</style>
+<header class="top">
+  <div>
+    <h1>Sainte-Barbe<br>à Sainté</h1>
+    <p>Le programme gourmand des bars et restos · ven. 4 &amp; sam. 5 décembre</p>
+  </div>
+  <svg viewBox="0 0 86 96" aria-hidden="true">
+    <g fill="none" stroke="#f2b632" stroke-width="3" stroke-linejoin="round">
+      <path d="M14 94 L34 20 M72 94 L52 20 M34 20 H52 M26 50 H60 M20 72 H66 M30 35 L60 72 M56 35 L26 72"/>
+      <circle cx="43" cy="14" r="9"/><path d="M43 5 V23 M34 14 H52"/>
+    </g>
+    <rect x="4" y="92" width="78" height="4" fill="#f2b632"/>
+  </svg>
+</header>
+
+<style>
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:grid;gap:10px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+.tab{min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:10px;font-weight:600;font-size:15px}
+.tab[aria-selected=true]{background:var(--coal);color:var(--gold);border-color:var(--coal)}
+:root:not([data-theme=light]) .tab[aria-selected=true]{border-color:var(--gold)}
+.row{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+.chip{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);font-size:15px;white-space:nowrap}
+.chip[aria-pressed=true]{background:var(--gold);border-color:var(--gold);color:#16140f;font-weight:600}
+.search{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 14px;font:16px Barlow,sans-serif}
+</style>
+<nav class="bar" aria-label="Filtres">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" data-day="4" id="t4">Ven. 4</button>
+    <button class="tab" role="tab" data-day="5" id="t5">Sam. 5</button>
+    <button class="tab" role="tab" data-day="fav" id="tf">★ Mon prog</button>
+    <button class="tab" role="tab" data-day="info" id="ti">Infos</button>
+  </div>
+  <input class="search" id="q" type="search" placeholder="Chercher un lieu, un plat, une bière…" aria-label="Rechercher">
+  <div class="row" id="cats"></div>
+</nav>
+
+<style>
+main{padding:8px max(5vw,16px) 40px;max-width:820px;margin:0 auto}
+.info{color:var(--mute);font-size:14px;margin:10px 0 4px}
+.slot{display:grid;grid-template-columns:92px minmax(0,1fr);gap:12px;padding-top:18px}
+.slot h2{font-size:24px;font-weight:900;color:var(--gold-ink);text-transform:uppercase;position:sticky;top:178px;align-self:start}
+.slot h2 small{display:block;font:500 13px Barlow,sans-serif;color:var(--mute);text-transform:none;margin-top:3px}
+.list{display:grid;gap:10px}
+.ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;position:relative}
+.ev.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.venue{display:inline-block;font-weight:600;font-size:14px;color:var(--mute);text-decoration:none;padding:6px 0;margin:-6px 0 0}
+.ev h3{font-size:22px;font-weight:700;text-transform:uppercase;margin:2px 48px 6px 0}
+.ev p{margin:0;font-size:15.5px}
+.meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
+.tag{font-size:13px;padding:3px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line);white-space:nowrap}
+.tag.price{background:var(--coal);color:var(--gold);border-color:var(--coal);font-weight:600}
+.tag.live{background:var(--gold);color:#16140f;border-color:var(--gold);font-weight:600}
+.map{margin-left:auto;font-size:14px;color:var(--gold-ink);font-weight:600;text-decoration:none;padding:8px 0}
+.fav{position:absolute;top:8px;right:8px;width:44px;height:44px;border:0;background:none;font-size:24px;line-height:1;color:var(--mute)}
+.fav[aria-pressed=true]{color:var(--gold)}
+.empty{text-align:center;padding:48px 10px;color:var(--mute)}
+.empty b{display:block;font:900 26px "Big Shoulders Display",sans-serif;color:var(--ink);margin-bottom:6px;text-transform:uppercase}
+.inf h2{font-size:24px;font-weight:900;text-transform:uppercase;color:var(--gold-ink);margin:22px 0 8px}
+.inf .ev p+p{margin-top:6px}.inf a{color:var(--gold-ink);font-weight:600}
+.bar.hide .search,.bar.hide #cats{display:none}
+.foot{color:var(--mute);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:600px){.slot{grid-template-columns:minmax(0,1fr);gap:6px}.slot h2{position:static;font-size:22px}.slot h2 small{display:inline;margin-left:8px}}
+</style>
+<main>
+  <p class="info" id="info"></p>
+  <div id="out"></div>
+  <p class="foot">Programme recopié du flyer officiel de la Sainte-Barbe. Les horaires « midi », « soir » et « toute la journée » servent seulement au filtre « En ce moment » et sont approximatifs : vérifiez auprès de l'établissement. Le nom du lieu ouvre sa fiche Google Maps (photos de la devanture, Street View). Le bouton « Itinéraire » ouvre Google Maps, qui calcule le trajet depuis votre position actuelle. Infos pratiques reprises de sainte-barbe.com.</p>
+</main>
+
+<script>
+{
+const S={j:{l:"Toute la journée",r:[[540,1439]],o:4},ms:{l:"Midi et soir",r:[[720,870],[1140,1380]],o:3},m12:{l:"12h",r:[[720,840]],o:2},s:{l:"Soir",r:[[1140,1380]],o:9},
+ cook:{l:"9h30 → 19h",r:[[570,1140]],o:1},bg:{l:"15h → 1h30",r:[[900,1530]],o:6},s930:{l:"9h30",r:[[570,720]],o:0},c11:{l:"11h → 15h",r:[[660,900]],o:1.5},
+ j17:{l:"17h → 23h",r:[[1020,1380]],o:7},o17:{l:"17h → 0h30",r:[[1020,1470]],o:8}};
+const B=[4,5],SA=[5];
+const E=[
+["sj",B,"j","Café Saint-Jacques","Grignotage spécial Sainte-Barbe","Les ripailles stéphanoises : une offre de grignotage.","grignotage","10 €"],
+["bg1",B,"bg","Beer Garden","Menu de la Sainte-Barbe","Menu stéphanois : râpée et sarasson ; au choix saucisse cuite et lentilles du Puy, paleron braisé et pommes confites, ou mijoté végétarien de lentilles du Puy, petits légumes et œuf mollet ; matefaim aux pommes revisité en dessert.","repas","",1],
+["bg2",B,"bg","Beer Garden","Burger du mineur – édition Sainte-Barbe","Pain noir, poitrine de porc fumée croustillante, oignons confits, fourme de Montbrison, effiloché de bœuf, sauce moutarde à l'ancienne et poivre. Version végétarienne disponible.","repas","",1],
+["bg3",B,"bg","Beer Garden","Planche Gaga à partager","Râpée, saucisson cuit, jambon blanc, saucisson Duculty, fourme de Montbrison et rigotte de chèvre.","grignotage"],
+["bg4",B,"bg","Beer Garden","Stand extérieur : râpées et saucisson cuit","À emporter ou sur place, si la météo le permet.","grignotage"],
+["gc",B,"cook","Glood Cookie","Cookie « Crassier »","Édition spéciale 100 % cacao garnie de crème vanille, uniquement pendant les festivités.","sucre"],
+["bs1",B,"m12","Bistrot de Sainté","Menu spécial Sainte-Barbe","Entrée : salade de lentilles vertes, toast chaud à la fourme et croûtons, ou gâteau de foie sauce tomate et champignons. Plat : plat au four, ou râpées, sarasson et salade verte. Dessert : matefaim aux pommes, caramel et chantilly, ou tropézienne aux pralines roses.","repas","20 €"],
+["lg",B,"s","Little Garden","Menu dégustation en cinq temps","Amuse-bouche « En terre, en vert et en ville », œuf poché au bouillon de pho, rouleau de l'hiver, travers de bœuf aux shiitakés et sauce machurée, puis myrtille, verveine et gingembre en dessert.","repas"],
+["zz",B,"s","ZanzyBar","Barbecue spécial Sainte-Barbe","Grillades et spécialités stéphanoises : chipolatas, merguez, mini-brochettes de poulet mariné, saucisses grillées. Option végétarienne.","repas","",1],
+["bs2",B,"s","Bistrot de Sainté","Carte de tapas Sainte-Barbe","Hot-dog forézien (godiveau, fourme et oignons confits), frites maison, beignets de lentilles vertes, poitrine de porc laquée à la bière, croque courge et fourme.","grignotage"],
+["ilo",B,"ms","Ilo café","Menu Sainte-Barbe","Apéritif vin rouge, gentiane, cassis (sans alcool : pomme, cassis, citron pressé). Plats : brandade de morue noire, p'tit salé aux lentilles, pâté chaud et quenelles, andouillette sur risotto de légumes ou tajine végétarien. Desserts : yaourt gourmand (biscuit noir, bananes, caramel beurre salé), brownie noix-chocolat, tiramisu au café ou compotée du moment.","repas","",1],
+["ana",B,"ms","Anatolie","Le Coissou","Kebab noir au charbon, garni de fourme et de sarasson. Sandwich seul 10 €, formule avec une bière Sainte-Barbe 13 €.","repas","10 € / 13 €"],
+["jc",B,"j","Just Cookies","Cookie Sainte-Barbe","Pâte au chocolat noir, insert aux fruits rouges et pioche en sucre glace.","sucre"],
+["zest",B,"ms","Zest","Cocktail du mineur et soupe à l'oignon","Cocktail du mineur 8 €, soupe à l'oignon 5 €.","boisson","8 € / 5 €"],
+["sb",B,"j","Soggy Bottom","Offre spéciale verveine charbon","Réduction tout le week-end sur « Le Gorgeon des mâchurés » de la Brasserie des Plantes.","boisson"],
+["sn",B,"j","Six Nations","Burger « Le Mineur »","Pain noir toasté, bœuf effiloché longuement cuit, fourme de Montbrison AOP fondue, oignons confits au vin rouge, poitrine de porc fumée croustillante, moutarde à l'ancienne et poivre, roquette. Tous les pains à burger sont noirs.","repas","16 €"],
+["ap",B,"j","Domaine Anthony Paret","Dégustation et vente de vins","Stand du domaine de Saint-Pierre-de-Bœuf, avec dégustation. Promo Sainte-Barbe au verre et à la bouteille sur Larmes du Père et Saint-Joseph, rouge et blanc.","boisson"],
+["bb",B,"j","Bières Sainte-Barbe","Bières et boissons spéciales","Toutes les cuvées brassées pour la Sainte-Barbe à la pression, et la verveine au charbon « Le Gorgeon des mâchurés » de la Brasserie des Plantes.","boisson"],
+["hs1",B,"ms","Hop Square","Tap takeover 100 % Sainte-Barbe","Toutes les cuvées spéciales Sainte-Barbe à la pression.","boisson"],
+["hs2",B,"ms","Hop Square","Cocktail « Le Crassier »","Verveine noire, jus de pomme artisanal et citron vert.","boisson"],
+["hive",B,"ms","Hive","Cocktail spécial « Le Mineur »","À découvrir pendant les deux jours de festivités.","boisson"],
+["el1",SA,"s930","L'Elixir Bar Pub","Soupe à l'oignon de la Sainte-Barbe","Soupe à l'oignon traditionnelle, comme chez mamie, pour lancer la journée.","repas"],
+["cm",SA,"c11","La Commune Mazerat","Cartes spéciales et stands sur le parvis","Cartes aux saveurs stéphanoises ; de 11h à 15h, stands gourmands des chefs sur le parvis et stand de vin animé par Les Assembleurs.","repas"],
+["bst",SA,"m12","Brasserie Stéphanoise","Repas traditionnel stéphanois","Patate, saucisse et sarasson, puis pâté aux pommes. Option végétarienne.","repas","16 €",1],
+["el2",SA,"m12","L'Elixir Bar Pub","Repas stéphanois de la Sainte-Barbe","Râpées, charcuterie et sarasson.","repas"],
+["jj",SA,"j17","Le Jean Jaurès","Cochon à la broche","Le cochon tourne devant l'établissement samedi soir.","repas"],
+["ours",SA,"o17","L'Ours qui Brasse","Bière et tapas spécial Sainte-Barbe","Une bière spéciale et des tapas imaginés pour l'occasion.","boisson"],
+["bs3",SA,"j","Bistrot de Sainté","Stand huîtres, vin blanc et vin chaud","Tout le samedi.","grignotage"],
+["hs3",SA,"j","Hop Square","Lancement de « La Mine Verte »","Liqueur de menthe locale, dégustation offerte.","boisson","Offert"],
+["fc",SA,"j","La Fabuleuse Cantine","Repas « édition mineurs »","Un repas spécial Sainte-Barbe.","repas"]
+].map(a=>({id:a[0],days:a[1],slot:a[2],venue:a[3],title:a[4],desc:a[5],cat:a[6],price:a[7]||"",veg:!!a[8]}));
+
+const CATS=[["now","En ce moment"],["repas","Repas"],["grignotage","Grignotage"],["boisson","Boissons"],["sucre","Sucré"],["veg","Option végé"]];
+const LBL={repas:"Repas",grignotage:"Grignotage",boisson:"Boisson",sucre:"Sucré"};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const norm=s=>s.normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase();
+const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+let favs=new Set(store.get("sb-favs",[]));
+const now=new Date(),y=now.getFullYear(),mo=now.getMonth(),dd=now.getDate(),mins=now.getHours()*60+now.getMinutes();
+const isLive=e=>{if(y!==2026||mo!==11)return false;
+  const hit=(day,m)=>e.days.includes(day)&&S[e.slot].r.some(([a,b])=>m>=a&&m<=b);
+  return hit(dd,mins)||hit(dd-1,mins+1440)};
+const st={day:store.get("sb-day",(y===2026&&mo===11&&dd===5)?"5":"4"),f:new Set(),q:""};
+const cats=document.getElementById("cats");
+cats.innerHTML=CATS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="false">${l}</button>`).join("");
+
+const INFO=`<div class="inf">
+<h2>Venir à Sainté</h2>
+<div class="list">
+<article class="ev"><h3>Bus et tram gratuits</h3><p>Tout le réseau STAS est gratuit dans la Métropole les 4 et 5 décembre.</p><p><a href="https://www.reseau-stas.fr/">Réseau STAS</a></p></article>
+<article class="ev"><h3>Parcs relais gratuits</h3><p>Ouverts 24 h/24, accès avec un titre STAS valide : Bellevue, Châteaucreux, La Terrasse, Stade Geoffroy-Guichard, Le Marais, Le Zénith, L'Escale (Saint-Priest-en-Jarez), Parc Jean-Marc (Villars).</p></article>
+<article class="ev"><h3>Stationnement en centre-ville</h3><p>Voirie gratuite de 12h30 à 14h et de 19h à 8h30, et 3 h gratuites le samedi.</p><p>Parkings souterrains le samedi de 9h à 19h : 1<sup>re</sup> heure payante, 2 heures suivantes offertes ; soirée à 3 € (Jean-Jaurès, Hôtel-de-Ville, Ursules, Antonin-Moine, Palais-de-Justice, Chavanelle, Clapier).</p></article>
+<article class="ev"><h3>En train</h3><p>Trains directs depuis Lyon Part-Dieu, Lyon Perrache, Le Puy-en-Velay et Roanne.</p></article>
+</div>
+<h2>Autres temps forts</h2>
+<div class="list">
+<article class="ev"><h3>Run de la Sainte-Barbe</h3><p>Course solidaire gratuite de 7 à 8 km avec le Festival du Babet, tour de cou offert.</p><p><a href="https://yp.events/7e698fbd-614e-402d-84ef-00f555951500/Run-Solidaire-Sainte-Barbe-2026">S'inscrire</a></p></article>
+<article class="ev"><h3>Balade de la Sainte-Barbe</h3><p>Visite guidée gratuite d'1 h avec Ville d'Art et d'Histoire, départs à 10h et 11h, sur réservation.</p><p><a href="https://mpl-billetterie.saint-etienne.fr/fr-FR/produits?famille=2632059064870400004">Réserver</a></p></article>
+<article class="ev"><h3>Grand Bal de la Sainte-Barbe</h3><p>Réservé aux adultes.</p></article>
+</div>
+<h2>Liens</h2>
+<div class="list"><article class="ev"><p>Plus de 100 événements sur 2 jours, gratuits à 98 %.</p><p><a href="https://www.sainte-barbe.com/">sainte-barbe.com</a> · <a href="https://www.calameo.com/read/007239943b0ee92e3a55f">Programme complet</a> · <a href="https://www.facebook.com/saintebarbe42">Facebook</a> · <a href="https://www.instagram.com/sainte_barbe/">Instagram</a></p></article></div>
+</div>`;
+function render(){
+  document.querySelector(".bar").classList.toggle("hide",st.day==="info");
+  if(st.day==="info"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.day==="info"));document.getElementById("info").textContent="Infos pratiques · sainte-barbe.com";document.getElementById("out").innerHTML=INFO;return}
+  document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.day===st.day));
+  const kinds=["repas","grignotage","boisson","sucre"].filter(k=>st.f.has(k)),q=norm(st.q.trim());
+  let list=E.filter(e=>{
+    if(st.day==="fav"){if(!favs.has(e.id))return false}else if(!e.days.includes(+st.day))return false;
+    if(kinds.length&&!kinds.includes(e.cat))return false;
+    if(st.f.has("veg")&&!e.veg)return false;
+    if(st.f.has("now")&&!isLive(e))return false;
+    if(q&&!norm(e.venue+" "+e.title+" "+e.desc).includes(q))return false;
+    return true});
+  const info=document.getElementById("info"),out=document.getElementById("out");
+  info.textContent=st.day==="fav"?`${list.length} favori${list.length>1?"s":""}`:`${list.length} rendez-vous · ${st.day==="4"?"vendredi 4":"samedi 5"} décembre`;
+  if(!list.length){out.innerHTML=st.day==="fav"&&!favs.size
+    ?`<div class="empty"><b>Aucun favori</b>Touchez l'étoile ☆ d'un rendez-vous pour construire votre programme.</div>`
+    :`<div class="empty"><b>Rien ici</b>Aucun rendez-vous ne correspond. Retirez un filtre ou changez de jour.</div>`;return}
+  const groups={};list.forEach(e=>(groups[e.slot]??=[]).push(e));
+  out.innerHTML=Object.keys(groups).sort((a,b)=>S[a].o-S[b].o).map(k=>{
+    const sub=st.day==="fav"?[...new Set(groups[k].flatMap(e=>e.days))].map(d=>d===4?"ven.":"sam.").join(" & "):"";
+    return `<section class="slot"><h2>${esc(S[k].l)}${sub?`<small>${sub}</small>`:""}</h2><div class="list">${groups[k].map(card).join("")}</div></section>`}).join("");
+}
+function card(e){
+  const live=isLive(e),fav=favs.has(e.id);
+  const dest=encodeURIComponent(e.venue+", Saint-Étienne");
+  const map="https://www.google.com/maps/dir/?api=1&destination="+dest,pics="https://www.google.com/maps/search/?api=1&query="+dest;
+  return `<article class="ev${live?" now":""}">
+    <button class="fav" data-id="${e.id}" aria-pressed="${fav}" aria-label="${fav?"Retirer des":"Ajouter aux"} favoris">${fav?"★":"☆"}</button>
+    <a class="venue" href="${pics}" target="_blank" rel="noopener">${esc(e.venue)} · 📷 Devanture</a><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>
+    <div class="meta">${live?`<span class="tag live">En ce moment</span>`:""}${e.price?`<span class="tag price">${esc(e.price)}</span>`:""}<span class="tag">${LBL[e.cat]}</span>${e.veg?`<span class="tag">Option végé</span>`:""}${e.days.length>1?`<span class="tag">Ven. &amp; sam.</span>`:""}
+    <a class="map" href="${map}" target="_blank" rel="noopener">Itinéraire →</a></div></article>`}
+
+document.querySelector(".tabs").addEventListener("click",ev=>{const t=ev.target.closest(".tab");if(!t)return;st.day=t.dataset.day;store.set("sb-day",st.day);render();window.scrollTo({top:0})});
+cats.addEventListener("click",ev=>{const c=ev.target.closest(".chip");if(!c)return;const k=c.dataset.f;st.f.has(k)?st.f.delete(k):st.f.add(k);c.setAttribute("aria-pressed",st.f.has(k));render()});
+document.getElementById("q").addEventListener("input",ev=>{st.q=ev.target.value;render()});
+document.getElementById("out").addEventListener("click",ev=>{const b=ev.target.closest(".fav");if(!b)return;const id=b.dataset.id;favs.has(id)?favs.delete(id):favs.add(id);store.set("sb-favs",[...favs]);render()});
+render();
+setInterval(render,60000);
+}
+</script>
+</body>
+</html>
