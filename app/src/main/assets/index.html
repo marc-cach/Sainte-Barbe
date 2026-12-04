@@ -75,7 +75,7 @@ main{padding:8px max(5vw,16px) 40px;max-width:820px;margin:0 auto}
 .list{display:grid;gap:10px}
 .ev{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 14px 12px;position:relative}
 .ev.now{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
-.venue{font-weight:600;font-size:14px;color:var(--mute)}
+.venue{display:inline-block;font-weight:600;font-size:14px;color:var(--mute);text-decoration:none;padding:6px 0;margin:-6px 0 0}
 .ev h3{font-size:22px;font-weight:700;text-transform:uppercase;margin:2px 48px 6px 0}
 .ev p{margin:0;font-size:15.5px}
 .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;align-items:center}
@@ -96,7 +96,7 @@ main{padding:8px max(5vw,16px) 40px;max-width:820px;margin:0 auto}
 <main>
   <p class="info" id="info"></p>
   <div id="out"></div>
-  <p class="foot">Programme recopié du flyer officiel de la Sainte-Barbe. Les horaires « midi », « soir » et « toute la journée » servent seulement au filtre « En ce moment » et sont approximatifs : vérifiez auprès de l'établissement. Le bouton « Itinéraire » ouvre Google Maps, qui calcule le trajet depuis votre position actuelle. Infos pratiques reprises de sainte-barbe.com.</p>
+  <p class="foot">Programme recopié du flyer officiel de la Sainte-Barbe. Les horaires « midi », « soir » et « toute la journée » servent seulement au filtre « En ce moment » et sont approximatifs : vérifiez auprès de l'établissement. Le nom du lieu ouvre sa fiche Google Maps (photos de la devanture, Street View). Le bouton « Itinéraire » ouvre Google Maps, qui calcule le trajet depuis votre position actuelle. Infos pratiques reprises de sainte-barbe.com.</p>
 </main>
 
 <script>
@@ -193,10 +193,11 @@ function render(){
 }
 function card(e){
   const live=isLive(e),fav=favs.has(e.id);
-  const map="https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent(e.venue+", Saint-Étienne");
+  const dest=encodeURIComponent(e.venue+", Saint-Étienne");
+  const map="https://www.google.com/maps/dir/?api=1&destination="+dest,pics="https://www.google.com/maps/search/?api=1&query="+dest;
   return `<article class="ev${live?" now":""}">
     <button class="fav" data-id="${e.id}" aria-pressed="${fav}" aria-label="${fav?"Retirer des":"Ajouter aux"} favoris">${fav?"★":"☆"}</button>
-    <div class="venue">${esc(e.venue)}</div><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>
+    <a class="venue" href="${pics}" target="_blank" rel="noopener">${esc(e.venue)} · 📷 Devanture</a><h3>${esc(e.title)}</h3><p>${esc(e.desc)}</p>
     <div class="meta">${live?`<span class="tag live">En ce moment</span>`:""}${e.price?`<span class="tag price">${esc(e.price)}</span>`:""}<span class="tag">${LBL[e.cat]}</span>${e.veg?`<span class="tag">Option végé</span>`:""}${e.days.length>1?`<span class="tag">Ven. &amp; sam.</span>`:""}
     <a class="map" href="${map}" target="_blank" rel="noopener">Itinéraire →</a></div></article>`}
 
