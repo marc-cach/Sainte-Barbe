@@ -46,7 +46,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
 
 <style>
 .bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(5vw,16px);display:grid;gap:10px}
-.tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tab{min-height:44px;border:2px solid var(--ink);background:transparent;border-radius:10px;font-weight:600;font-size:15px}
 .tab[aria-selected=true]{background:var(--coal);color:var(--gold);border-color:var(--coal)}
 :root:not([data-theme=light]) .tab[aria-selected=true]{border-color:var(--gold)}
@@ -60,6 +60,7 @@ button:focus-visible,a:focus-visible,input:focus-visible{outline:3px solid var(-
     <button class="tab" role="tab" data-day="4" id="t4">Ven. 4</button>
     <button class="tab" role="tab" data-day="5" id="t5">Sam. 5</button>
     <button class="tab" role="tab" data-day="fav" id="tf">★ Mon prog</button>
+    <button class="tab" role="tab" data-day="info" id="ti">Infos</button>
   </div>
   <input class="search" id="q" type="search" placeholder="Chercher un lieu, un plat, une bière…" aria-label="Rechercher">
   <div class="row" id="cats"></div>
@@ -86,13 +87,16 @@ main{padding:8px max(5vw,16px) 40px;max-width:820px;margin:0 auto}
 .fav[aria-pressed=true]{color:var(--gold)}
 .empty{text-align:center;padding:48px 10px;color:var(--mute)}
 .empty b{display:block;font:900 26px "Big Shoulders Display",sans-serif;color:var(--ink);margin-bottom:6px;text-transform:uppercase}
+.inf h2{font-size:24px;font-weight:900;text-transform:uppercase;color:var(--gold-ink);margin:22px 0 8px}
+.inf .ev p+p{margin-top:6px}.inf a{color:var(--gold-ink);font-weight:600}
+.bar.hide .search,.bar.hide #cats{display:none}
 .foot{color:var(--mute);font-size:13px;margin-top:28px;border-top:1px solid var(--line);padding-top:12px}
 @media(max-width:600px){.slot{grid-template-columns:minmax(0,1fr);gap:6px}.slot h2{position:static;font-size:22px}.slot h2 small{display:inline;margin-left:8px}}
 </style>
 <main>
   <p class="info" id="info"></p>
   <div id="out"></div>
-  <p class="foot">Programme recopié du flyer officiel de la Sainte-Barbe. Les horaires « midi », « soir » et « toute la journée » servent seulement au filtre « En ce moment » et sont approximatifs : vérifiez auprès de l'établissement. Le bouton « Itinéraire » ouvre Google Maps, qui calcule le trajet depuis votre position actuelle. Infos complémentaires via le QR code du flyer.</p>
+  <p class="foot">Programme recopié du flyer officiel de la Sainte-Barbe. Les horaires « midi », « soir » et « toute la journée » servent seulement au filtre « En ce moment » et sont approximatifs : vérifiez auprès de l'établissement. Le bouton « Itinéraire » ouvre Google Maps, qui calcule le trajet depuis votre position actuelle. Infos pratiques reprises de sainte-barbe.com.</p>
 </main>
 
 <script>
@@ -148,7 +152,26 @@ const st={day:store.get("sb-day",(y===2026&&mo===11&&dd===5)?"5":"4"),f:new Set(
 const cats=document.getElementById("cats");
 cats.innerHTML=CATS.map(([k,l])=>`<button class="chip" data-f="${k}" aria-pressed="false">${l}</button>`).join("");
 
+const INFO=`<div class="inf">
+<h2>Venir à Sainté</h2>
+<div class="list">
+<article class="ev"><h3>Bus et tram gratuits</h3><p>Tout le réseau STAS est gratuit dans la Métropole les 4 et 5 décembre.</p><p><a href="https://www.reseau-stas.fr/">Réseau STAS</a></p></article>
+<article class="ev"><h3>Parcs relais gratuits</h3><p>Ouverts 24 h/24, accès avec un titre STAS valide : Bellevue, Châteaucreux, La Terrasse, Stade Geoffroy-Guichard, Le Marais, Le Zénith, L'Escale (Saint-Priest-en-Jarez), Parc Jean-Marc (Villars).</p></article>
+<article class="ev"><h3>Stationnement en centre-ville</h3><p>Voirie gratuite de 12h30 à 14h et de 19h à 8h30, et 3 h gratuites le samedi.</p><p>Parkings souterrains le samedi de 9h à 19h : 1<sup>re</sup> heure payante, 2 heures suivantes offertes ; soirée à 3 € (Jean-Jaurès, Hôtel-de-Ville, Ursules, Antonin-Moine, Palais-de-Justice, Chavanelle, Clapier).</p></article>
+<article class="ev"><h3>En train</h3><p>Trains directs depuis Lyon Part-Dieu, Lyon Perrache, Le Puy-en-Velay et Roanne.</p></article>
+</div>
+<h2>Autres temps forts</h2>
+<div class="list">
+<article class="ev"><h3>Run de la Sainte-Barbe</h3><p>Course solidaire gratuite de 7 à 8 km avec le Festival du Babet, tour de cou offert.</p><p><a href="https://yp.events/7e698fbd-614e-402d-84ef-00f555951500/Run-Solidaire-Sainte-Barbe-2026">S'inscrire</a></p></article>
+<article class="ev"><h3>Balade de la Sainte-Barbe</h3><p>Visite guidée gratuite d'1 h avec Ville d'Art et d'Histoire, départs à 10h et 11h, sur réservation.</p><p><a href="https://mpl-billetterie.saint-etienne.fr/fr-FR/produits?famille=2632059064870400004">Réserver</a></p></article>
+<article class="ev"><h3>Grand Bal de la Sainte-Barbe</h3><p>Réservé aux adultes.</p></article>
+</div>
+<h2>Liens</h2>
+<div class="list"><article class="ev"><p>Plus de 100 événements sur 2 jours, gratuits à 98 %.</p><p><a href="https://www.sainte-barbe.com/">sainte-barbe.com</a> · <a href="https://www.calameo.com/read/007239943b0ee92e3a55f">Programme complet</a> · <a href="https://www.facebook.com/saintebarbe42">Facebook</a> · <a href="https://www.instagram.com/sainte_barbe/">Instagram</a></p></article></div>
+</div>`;
 function render(){
+  document.querySelector(".bar").classList.toggle("hide",st.day==="info");
+  if(st.day==="info"){document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.day==="info"));document.getElementById("info").textContent="Infos pratiques · sainte-barbe.com";document.getElementById("out").innerHTML=INFO;return}
   document.querySelectorAll(".tab").forEach(t=>t.setAttribute("aria-selected",t.dataset.day===st.day));
   const kinds=["repas","grignotage","boisson","sucre"].filter(k=>st.f.has(k)),q=norm(st.q.trim());
   let list=E.filter(e=>{
